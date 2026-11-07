@@ -123,14 +123,23 @@ Abilities Catalog is an open source project. Bug reports, suggestions, and quest
 1. Install and activate Abilities Catalog. Use a release ZIP from the Releases page (https://github.com/galatanovidiu/abilities-catalog/releases) and install it like any other WordPress plugin, or extract it into `wp-content/plugins/abilities-catalog`. If you are running from a git checkout, run `composer install` in the plugin directory first; release ZIPs already include the required `vendor/` files.
 2. The abilities register automatically on `wp_abilities_api_init`. A consumer of the Abilities API is required to actually use them — either an external consumer, or the built-in MCP server.
 3. To use the optional MCP server, install and activate the MCP Adapter plugin (https://wordpress.org/plugins/mcp-adapter/), version 0.7.0 or newer, then enable the server at **Settings → MCP Server** or add `define( 'ABILITIES_CATALOG_MCP_ENABLED', true );` to `wp-config.php`. Without the MCP Adapter plugin the catalog keeps working and the settings page says what to install.
-4. Create an Application Password at **Users → Profile → Application Passwords** (WordPress requires HTTPS to create one).
-5. Point your MCP client at `https://your-site/wp-json/abilities-catalog/v1/mcp-search` and authenticate with your WordPress username and the Application Password.
+4. Point your MCP client at `https://your-site/wp-json/abilities-catalog/v1/mcp-search`. A client that supports OAuth opens the browser so you can log in and approve it. Otherwise create an Application Password at **Users → Profile → Application Passwords** (WordPress requires HTTPS to create one) and authenticate with your WordPress username and that password.
 
 Every ability starts disabled for MCP execution. Enable only the abilities an agent needs at **Settings → MCP Server**.
 
 == Connecting an MCP client ==
 
-Turn the server on first (see the FAQ), then point an MCP client at the search endpoint. The client signs in as a WordPress user with an Application Password (HTTP Basic authentication). You need the endpoint URL (for example `https://your-site/wp-json/abilities-catalog/v1/mcp-search`), a WordPress username (the agent acts as this user), and an Application Password for that user.
+Turn the server on first (see the FAQ), then point an MCP client at the search endpoint.
+
+= OAuth =
+
+A client that supports OAuth for remote MCP servers, such as Claude, ChatGPT, Cursor or VS Code, needs only the endpoint URL, `https://your-site/wp-json/abilities-catalog/v1/mcp-search`. The client opens the browser, you log in to WordPress, and you approve the app. The token acts as your WordPress user on the site's REST API, lasts one hour, and is refreshed automatically; the connection ends after 30 days without use, when you revoke it under **Users → Profile → MCP connections**, or when you change your password.
+
+OAuth turns on with the MCP server when the site uses HTTPS, permalinks are not Plain, and the site is at the root of its domain. **Settings → MCP Server** shows which requirement is missing.
+
+= Application Passwords =
+
+The client signs in as a WordPress user with an Application Password (HTTP Basic authentication). You need the endpoint URL (for example `https://your-site/wp-json/abilities-catalog/v1/mcp-search`), a WordPress username (the agent acts as this user), and an Application Password for that user.
 
 Most desktop clients (such as Claude Desktop or Cursor) connect through the `@automattic/mcp-wordpress-remote` proxy. Add it to your MCP client config:
 
@@ -154,7 +163,7 @@ A client that speaks remote (Streamable HTTP) MCP can call the endpoint directly
 
 = Does this plugin add any admin UI? =
 
-One page: **Settings → MCP Server**, which controls the optional built-in MCP server and the per-ability exposure gate. It registers whenever the Abilities API is present, independent of whether the server is enabled. The plugin adds no front-end output.
+One page: **Settings → MCP Server**, which controls the optional built-in MCP server and the per-ability exposure gate. It registers whenever the Abilities API is present, independent of whether the server is enabled. When OAuth sign-in is on, apps also open a consent screen in wp-admin, and user profiles list the user's MCP connections with a Revoke button. The plugin adds no front-end output.
 
 = Do I need anything else to use it? =
 

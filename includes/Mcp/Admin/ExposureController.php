@@ -11,6 +11,7 @@ namespace GalatanOvidiu\AbilitiesCatalog\Mcp\Admin;
 
 use GalatanOvidiu\AbilitiesCatalog\Mcp\AdapterPlugin;
 use GalatanOvidiu\AbilitiesCatalog\Mcp\ExposurePolicy;
+use GalatanOvidiu\AbilitiesCatalog\Mcp\OAuth\Module;
 use GalatanOvidiu\AbilitiesCatalog\Mcp\SearchServer;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -157,9 +158,9 @@ final class ExposureController {
 	 * The `domains` key name is retained for the React app's sake; each entry is a category.
 	 * The `adapter` key reports the MCP Adapter plugin's status so the page can explain,
 	 * next to the enable toggle, why an enabled server is not running and where to install
-	 * the adapter.
+	 * the adapter. The `oauth` key says whether apps can sign in with OAuth, and why not.
 	 *
-	 * @return array{server_enabled:bool,server_enabled_locked:bool,endpoint:string,adapter:array{status:string,version:?string,required:string,install_url:string,action_label:string,message:string},enabled_count:int,total_count:int,domains:list<array{slug:string,label:string,description:string,abilities:list<array{name:string,label:string,description:string,readonly:bool,destructive:bool,dangerous:bool,enabled:bool}>}>}
+	 * @return array{server_enabled:bool,server_enabled_locked:bool,endpoint:string,adapter:array{status:string,version:?string,required:string,install_url:string,action_label:string,message:string},oauth:array{enabled:bool,message:string},enabled_count:int,total_count:int,domains:list<array{slug:string,label:string,description:string,abilities:list<array{name:string,label:string,description:string,readonly:bool,destructive:bool,dangerous:bool,enabled:bool}>}>}
 	 *         The settings-screen state.
 	 */
 	private static function state(): array {
@@ -220,7 +221,10 @@ final class ExposureController {
 		return array(
 			'server_enabled'        => abilities_catalog_mcp_is_enabled(),
 			'server_enabled_locked' => abilities_catalog_mcp_is_enable_locked(),
-			'endpoint'              => add_query_arg( 'rest_route', SearchServer::restRoute(), home_url( '/' ) ),
+			// OAuth clients need the pretty REST URL: discovery metadata cannot name a query-string URL.
+			'endpoint'              => Module::isEnabled()
+				? rest_url( ltrim( SearchServer::restRoute(), '/' ) )
+				: add_query_arg( 'rest_route', SearchServer::restRoute(), home_url( '/' ) ),
 			'adapter'               => array(
 				'status'       => $adapter_status,
 				'version'      => $adapter_version,
@@ -228,6 +232,10 @@ final class ExposureController {
 				'install_url'  => AdapterPlugin::installUrl(),
 				'action_label' => AdapterPlugin::actionLabel( $adapter_status ),
 				'message'      => AdapterPlugin::requirementMessage( $adapter_status ),
+			),
+			'oauth'                 => array(
+				'enabled' => Module::isEnabled(),
+				'message' => Module::statusMessage(),
 			),
 			'enabled_count'         => $enabled_count,
 			'total_count'           => $total_count,

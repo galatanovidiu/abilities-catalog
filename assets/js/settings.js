@@ -630,6 +630,34 @@
 	}
 
 	/**
+	 * Renders the OAuth sign-in status, or null while the server is off.
+	 *
+	 * Shown only for an enabled server: with the server off, OAuth is off for that reason
+	 * alone, which the toggle already says.
+	 *
+	 * @param {Object} state The state (server_enabled, oauth).
+	 * @return {Object|null} The notice element, or null.
+	 */
+	function oauthNotice( state ) {
+		if ( ! state.server_enabled || ! state.oauth ) {
+			return null;
+		}
+
+		return el(
+			'div',
+			{ style: { marginTop: '12px' } },
+			el(
+				Notice,
+				{
+					status: state.oauth.enabled ? 'info' : 'warning',
+					isDismissible: false,
+				},
+				el( 'p', null, state.oauth.message )
+			)
+		);
+	}
+
+	/**
 	 * Renders the server enable + endpoint card.
 	 *
 	 * @param {Object}   state        The state.
@@ -664,6 +692,7 @@
 					onChange: toggleServer,
 					help: help,
 				} ),
+				oauthNotice( state ),
 				el(
 					'div',
 					{

@@ -98,6 +98,11 @@ add_action(
 		Mcp\Admin\SettingsPage::register();
 		Mcp\Admin\ExposureController::register();
 
+		// OAuth sign-in for MCP clients decides on `init` whether it can run (MCP server
+		// on, HTTPS, pretty permalinks, root install). Its profile connection list and
+		// cleanup hooks register either way, so connections stay revocable.
+		Mcp\OAuth\Module::boot();
+
 		// The catalog is the catalog; the MCP server is an optional, off-by-default
 		// consumer of it. Boot it only when the gate is on. Both servers run on the
 		// MCP Adapter plugin (Mcp\AdapterPlugin): when it is absent or too old,
