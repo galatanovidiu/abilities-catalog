@@ -5,7 +5,7 @@
  * Description:       Registers WordPress wp-admin features as Abilities API abilities, plus an optional, off-by-default MCP server that runs on the MCP Adapter plugin when it is installed. Consumer-agnostic: the catalog works standalone, and any Abilities API consumer can expose the abilities.
  * Version:           0.5.0
  * Requires at least: 6.9
- * Requires PHP:      8.1
+ * Requires PHP:      7.4
  * Author:            Ovidiu Galatan
  * Author URI:        https://github.com/galatanovidiu
  * License:           MIT

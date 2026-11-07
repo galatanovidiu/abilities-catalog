@@ -66,7 +66,7 @@ agent needs at **Settings -> MCP Server**.
 ## Requirements
 
 - WordPress 6.9 or later, with the Abilities API in core.
-- PHP 8.1 or later.
+- PHP 7.4 or later.
 - For the optional MCP server only: the
   [MCP Adapter](https://wordpress.org/plugins/mcp-adapter/) plugin, version
   0.7.0 or newer, installed and active.

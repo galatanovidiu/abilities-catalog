@@ -3,7 +3,7 @@ Contributors: ovidiu-galatan
 Tags: abilities-api, ai, mcp, agents, wp-admin
 Requires at least: 6.9
 Tested up to: 7.0
-Requires PHP: 8.1
+Requires PHP: 7.4
 Stable tag: 0.5.0
 License: MIT
 License URI: https://opensource.org/licenses/MIT
@@ -112,7 +112,7 @@ This plugin is a working bridge while WordPress core and plugins grow their own 
 
 = Requirements =
 
-WordPress 6.9 or later (the Abilities API ships in core) and PHP 8.1 or later. The optional MCP server also needs the MCP Adapter plugin (https://wordpress.org/plugins/mcp-adapter/), version 0.7.0 or newer.
+WordPress 6.9 or later (the Abilities API ships in core) and PHP 7.4 or later. The optional MCP server also needs the MCP Adapter plugin (https://wordpress.org/plugins/mcp-adapter/), version 0.7.0 or newer.
 
 = Contributing =
 
@@ -170,7 +170,7 @@ The plugin classifies risk but does not decide what is exposed. Every ability en
 
 = What are the requirements? =
 
-WordPress 6.9 or later (the Abilities API ships in core) and PHP 8.1 or later. The optional MCP server also needs the MCP Adapter plugin (https://wordpress.org/plugins/mcp-adapter/), version 0.7.0 or newer, installed and active.
+WordPress 6.9 or later (the Abilities API ships in core) and PHP 7.4 or later. The optional MCP server also needs the MCP Adapter plugin (https://wordpress.org/plugins/mcp-adapter/), version 0.7.0 or newer, installed and active.
 
 == Changelog ==
 

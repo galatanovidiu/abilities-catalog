@@ -86,9 +86,11 @@ final class PorterStemmer {
 		if ( 'e' !== substr( $word, -2, 1 ) || ! self::replace( $word, 'eed', 'ee', 0 ) ) {
 			$v = self::REGEX_VOWEL;
 
+			// The casts matter on PHP 7.4, where substr() returns false instead of '' when the
+			// cut is longer than the word (a two-letter word left by part a, such as "di").
 			if (
-				( preg_match( "#$v#", substr( $word, 0, -2 ) ) && self::replace( $word, 'ed', '' ) )
-				|| ( preg_match( "#$v#", substr( $word, 0, -3 ) ) && self::replace( $word, 'ing', '' ) )
+				( preg_match( "#$v#", (string) substr( $word, 0, -2 ) ) && self::replace( $word, 'ed', '' ) )
+				|| ( preg_match( "#$v#", (string) substr( $word, 0, -3 ) ) && self::replace( $word, 'ing', '' ) )
 			) {
 				if (
 					! self::replace( $word, 'at', 'ate' )

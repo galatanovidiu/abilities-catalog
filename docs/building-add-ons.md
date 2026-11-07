@@ -72,7 +72,7 @@ change the names. (Trimmed from `abilities-catalog-cf7.php`.)
 /**
  * Plugin Name: Abilities Catalog — Your Thing
  * Requires at least: 6.9
- * Requires PHP: 8.1
+ * Requires PHP: 7.4
  * Requires Plugins: your-dependency-slug   // only if you wrap another plugin
  * License: MIT
  */

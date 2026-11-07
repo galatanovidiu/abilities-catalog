@@ -46,6 +46,8 @@ npm run wp-env:test -- run cli --env-cwd=wp-content/plugins/abilities-catalog/ \
 If Docker/wp-env is not available locally, run phpcs and phpstan on the host and let
 CI run the integration suite (`.github/workflows/test.yml`).
 
+The plugin supports PHP 7.4, and CI runs PHPUnit on 7.4 and 8.3. Run 7.4 locally with `WP_ENV_PHP_VERSION=7.4 npm run wp-env:test start`. Static checks miss the PHP 7.4 return-type differences: `substr()` returns `false` when the cut is longer than the string, which throws a `TypeError` under `strict_types`. Cast with `(string)` wherever that can happen.
+
 ## How an ability is built
 
 - One PHP class per ability, one file, under `includes/Abilities/<Group>/<Domain>/`.

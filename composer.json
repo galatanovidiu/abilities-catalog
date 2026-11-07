@@ -13,7 +13,7 @@
 	"prefer-stable": true,
 	"config": {
 		"platform": {
-			"php": "8.1"
+			"php": "7.4"
 		},
 		"sort-packages": true,
 		"allow-plugins": {
@@ -28,7 +28,7 @@
 		}
 	},
 	"require": {
-		"php": "^8.1",
+		"php": "^7.4 || ^8.0",
 		"automattic/jetpack-autoloader": "^5.0",
 		"galatanovidiu/abilities-rest-adapter": "^0.1.2"
 	},
