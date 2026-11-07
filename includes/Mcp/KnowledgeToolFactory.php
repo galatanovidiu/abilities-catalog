@@ -43,12 +43,13 @@ final class KnowledgeToolFactory {
 	 * @return \WP\MCP\Domain\Tools\McpTool|\WP_Error The knowledge tool, or a `WP_Error` when the adapter rejects the config.
 	 */
 	public static function create( callable $permission ) {
+		$knowledge = new KnowledgeTool( new KnowledgeRegistry() );
 		return McpTool::fromArray(
 			array(
 				'name'        => self::TOOL_NAME,
 				'description' => self::description(),
 				'inputSchema' => KnowledgeTool::inputSchema(),
-				'handler'     => array( new KnowledgeTool( new KnowledgeRegistry() ), 'handle' ),
+				'handler'     => array( $knowledge, 'handle' ),
 				'permission'  => $permission,
 			)
 		);
