@@ -110,6 +110,12 @@ final class SearchServerTest extends TestCase {
 			}
 
 			$this->assertCount( count( self::SEARCH_TOOLS ), $tools );
+			$overview_wire = json_decode( (string) wp_json_encode( $tools['overview'] ) );
+			$this->assertInstanceOf(
+				\stdClass::class,
+				$overview_wire->inputSchema->properties,
+				sprintf( 'The no-input schema must encode properties as an object under %s.', $revision )
+			);
 			$this->assertSame(
 				array( DiscoveryContentFactory::CAPABILITIES_URI, DiscoveryContentFactory::KNOWLEDGE_URI ),
 				array_keys( $server->get_resources( $schema ) )

@@ -152,18 +152,11 @@ final class SearchServer {
 	private function tools( callable $permission ): array {
 		$index = new AbilityIndex( new ExposurePolicy() );
 
-		// The `category` filter is constrained to the site's actual category slugs, so an agent
-		// sees what it can narrow by in the tool schema itself (no prior overview call needed)
-		// and a bad slug is rejected up front. Bounded by category count. Omit the enum when the
-		// registry is empty — an empty enum is an invalid schema that would match nothing.
+		// Overview supplies current categories; keep the search schema independent of the registry.
 		$category_schema = array(
 			'type'        => 'string',
-			'description' => 'Optional category slug to restrict the search. See "overview" for what each category covers.',
+			'description' => 'Optional category slug to restrict the search. See "overview" for the available categories.',
 		);
-		$category_slugs  = $index->categorySlugs();
-		if ( array() !== $category_slugs ) {
-			$category_schema['enum'] = $category_slugs;
-		}
 
 		$specs = array(
 			array(
@@ -171,7 +164,7 @@ final class SearchServer {
 				'description' => 'Capability map of this site: one row per category (label, description, ability count), biggest first. Call this FIRST to learn what the site can do — it stays small no matter how many abilities are installed. Then use "search-abilities" to find a specific ability.',
 				'inputSchema' => array(
 					'type'       => 'object',
-					'properties' => array(),
+					'properties' => (object) array(),
 				),
 				'handler'     => static fn () => $index->overview(),
 			),
@@ -207,7 +200,7 @@ final class SearchServer {
 					'properties' => array(
 						'name' => array(
 							'type'        => 'string',
-							'description' => 'The exact ability name, e.g. "og-content/create-post".',
+							'description' => 'The exact ability name returned by search-abilities.',
 						),
 					),
 					'required'   => array( 'name' ),
