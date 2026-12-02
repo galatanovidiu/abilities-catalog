@@ -17,7 +17,7 @@ parameters:
 	# Configuration
 	level: 8
 	phpVersion:
-		min: 80100
+		min: 70400
 		max: 80500
 	bootstrapFiles:
 		- abilities-catalog.php
@@ -43,6 +43,11 @@ parameters:
 	ignoreErrors:
 		- # TODO: These are too noisy, we'll restore them in the future.
 			identifier: missingType.iterableValue
+
+		# PHP 8 functions that WordPress polyfills for PHP 7.4 in wp-includes/compat.php
+		# (str_* since 5.9, array_is_list since 6.5). Analysis targets PHP 7.4, where
+		# PHP itself lacks them.
+		- message: '#^Function (str_contains|str_starts_with|str_ends_with|array_is_list) not found\.$#'
 
 		# `wp_get_connector()`, `wp_get_connectors()`, and
 		# `wp_is_connector_registered()` are WP 7.0 core Connectors API functions.

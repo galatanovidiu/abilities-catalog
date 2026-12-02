@@ -49,16 +49,13 @@ Connect an MCP client to your site in four steps:
 
    You can also use the toggle at **Settings -> MCP Server**.
 
-3. Create an Application Password at **Users -> Profile -> Application
-   Passwords**. WordPress requires HTTPS to create one.
-
-4. Point your MCP client at:
+3. Point your MCP client at:
 
    ```text
    https://your-site/wp-json/abilities-catalog/v1/mcp-search
    ```
 
-   Authenticate with your WordPress username and the Application Password.
+   A client that supports OAuth opens the browser so you can log in and approve it (see [Connecting a client](#connecting-a-client)). Otherwise create an Application Password at **Users -> Profile -> Application Passwords** (WordPress requires HTTPS to create one) and authenticate with your WordPress username and that password.
 
 Every ability starts disabled for MCP execution. Enable only the abilities an
 agent needs at **Settings -> MCP Server**.
@@ -66,7 +63,7 @@ agent needs at **Settings -> MCP Server**.
 ## Requirements
 
 - WordPress 6.9 or later, with the Abilities API in core.
-- PHP 8.1 or later.
+- PHP 7.4 or later.
 - For the optional MCP server only: the
   [MCP Adapter](https://wordpress.org/plugins/mcp-adapter/) plugin, version
   0.7.0 or newer, installed and active.
@@ -224,6 +221,14 @@ Use the search server when an agent needs to work against the whole catalog
 efficiently.
 
 ## Connecting a client
+
+### OAuth
+
+A client that supports OAuth for remote MCP servers, such as Claude, ChatGPT, Cursor or VS Code, needs only the endpoint URL. Add `https://your-site/wp-json/abilities-catalog/v1/mcp-search` with no credentials; the client opens the browser, you log in to WordPress, and you approve the app. The token acts as your WordPress user on the site's REST API, and you can revoke it from your profile.
+
+OAuth turns on with the MCP server when the site uses HTTPS, permalinks are not Plain, and the site is at the root of its domain. See [docs/mcp-oauth.md](docs/mcp-oauth.md) for requirements, token lifetimes, endpoints and filters.
+
+### Application Passwords
 
 Most desktop MCP clients can connect through
 [`@automattic/mcp-wordpress-remote`](https://www.npmjs.com/package/@automattic/mcp-wordpress-remote).

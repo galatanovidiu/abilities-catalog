@@ -52,8 +52,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class AbilityIndex {
 
 	/**
-	 * The exposure gate, consulted to flag (not hide) disabled abilities and to refuse
-	 * executing them.
+	 * The exposure snapshot used to flag (not hide) disabled abilities during discovery.
 	 *
 	 * @var \GalatanOvidiu\AbilitiesCatalog\Mcp\ExposurePolicy
 	 */
@@ -211,19 +210,6 @@ final class AbilityIndex {
 	}
 
 	/**
-	 * The slugs of every non-empty category, biggest first.
-	 *
-	 * Feeds the search tool's `category` enum so an agent sees the categories it can narrow by
-	 * in the tool schema itself, without first calling {@see overview()}. Bounded by the number
-	 * of categories, not the number of abilities, so it stays small at any catalog size.
-	 *
-	 * @return list<string> The category slugs, in the same biggest-first order as {@see overview()}.
-	 */
-	public function categorySlugs(): array {
-		return array_column( $this->overview()['categories'], 'category' );
-	}
-
-	/**
 	 * Ranked keyword search over the registry, capped to a small result set.
 	 *
 	 * Each query word and every ability field is reduced to a Porter stem first, so an
@@ -365,7 +351,8 @@ final class AbilityIndex {
 			return $this->unknown( $name );
 		}
 
-		if ( ! $this->policy->allows( $name ) ) {
+		// Discovery uses a snapshot; each execution must read the current exposure settings.
+		if ( ! ( new ExposurePolicy() )->allows( $name ) ) {
 			return new WP_Error(
 				'ability_disabled',
 				sprintf( 'The ability "%s" is disabled in the MCP exposure gate. Ask the site owner to enable it on Settings → MCP Server.', $name ),

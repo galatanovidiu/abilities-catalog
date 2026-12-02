@@ -76,13 +76,15 @@ final class DiscoveryContentFactory {
 					'audience' => array( 'assistant' ),
 					'priority' => 1.0,
 				),
-				'handler'     => static fn (): array => array(
-					array(
-						'uri'      => self::KNOWLEDGE_URI,
-						'mimeType' => 'text/markdown',
-						'text'     => $knowledge->rootIndex(),
-					),
-				),
+				'handler'     => static function () use ( $knowledge ) {
+					return array(
+						array(
+							'uri'      => self::KNOWLEDGE_URI,
+							'mimeType' => 'text/markdown',
+							'text'     => $knowledge->rootIndex(),
+						),
+					);
+				},
 			),
 		);
 

@@ -5,7 +5,7 @@
  * Description:       Registers WordPress wp-admin features as Abilities API abilities, plus an optional, off-by-default MCP server that runs on the MCP Adapter plugin when it is installed. Consumer-agnostic: the catalog works standalone, and any Abilities API consumer can expose the abilities.
  * Version:           0.5.0
  * Requires at least: 6.9
- * Requires PHP:      8.1
+ * Requires PHP:      7.4
  * Author:            Ovidiu Galatan
  * Author URI:        https://github.com/galatanovidiu
  * License:           MIT
@@ -97,6 +97,11 @@ add_action(
 		// server on and gate its abilities from one screen in wp-admin.
 		Mcp\Admin\SettingsPage::register();
 		Mcp\Admin\ExposureController::register();
+
+		// OAuth sign-in for MCP clients decides on `init` whether it can run (MCP server
+		// on, HTTPS, pretty permalinks, root install). Its profile connection list and
+		// cleanup hooks register either way, so connections stay revocable.
+		Mcp\OAuth\Module::boot();
 
 		// The catalog is the catalog; the MCP server is an optional, off-by-default
 		// consumer of it. Boot it only when the gate is on. Both servers run on the

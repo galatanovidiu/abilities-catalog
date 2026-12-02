@@ -11,13 +11,13 @@ namespace GalatanOvidiu\AbilitiesCatalog\Tests\Integration\Mcp;
 
 use GalatanOvidiu\AbilitiesCatalog\Mcp\ExecutionConsent;
 use GalatanOvidiu\AbilitiesCatalog\Tests\TestCase;
-use stdClass;
 use WP\MCP\Core\McpRequestContext;
 use WP\MCP\Domain\Tools\McpInputRequired;
 use WP\MCP\Domain\Tools\McpToolCallContext;
 use WP\McpSchema\Schemas;
 use WP_Abilities_Registry;
 use WP_Ability;
+use stdClass;
 
 /**
  * Proves what satisfies the gate, and — more importantly — what does not.
@@ -69,8 +69,20 @@ final class ExecutionConsentTest extends TestCase {
 
 		$this->requireAdapterPlugin();
 
-		$this->register( self::READ, array( 'readonly' => true, 'idempotent' => true ) );
-		$this->register( self::WRITE, array( 'readonly' => false, 'destructive' => true ) );
+		$this->register(
+			self::READ,
+			array(
+				'readonly'   => true,
+				'idempotent' => true,
+			)
+		);
+		$this->register(
+			self::WRITE,
+			array(
+				'readonly'    => false,
+				'destructive' => true,
+			)
+		);
 		$this->register( self::UNCLASSIFIED, null );
 
 		$this->recorded = array();
@@ -86,9 +98,11 @@ final class ExecutionConsentTest extends TestCase {
 		remove_action( 'abilities_catalog_ability_confirmed', array( $this, 'record' ), 10 );
 
 		foreach ( array( self::READ, self::WRITE, self::UNCLASSIFIED ) as $name ) {
-			if ( wp_has_ability( $name ) ) {
-				wp_unregister_ability( $name );
+			if ( ! wp_has_ability( $name ) ) {
+				continue;
 			}
+
+			wp_unregister_ability( $name );
 		}
 
 		parent::tear_down();
@@ -256,12 +270,29 @@ final class ExecutionConsentTest extends TestCase {
 		$consent = new ExecutionConsent();
 		$ability = $this->ability( self::WRITE );
 
-		$asked = $consent->gate( $ability, array( 'note' => 'x', 'extra' => array( 'b' => 2, 'a' => 1 ) ), false, $this->capable() );
+		$asked = $consent->gate(
+			$ability,
+			array(
+				'note'  => 'x',
+				'extra' => array(
+					'b' => 2,
+					'a' => 1,
+				),
+			),
+			false,
+			$this->capable()
+		);
 		$this->assertInstanceOf( McpInputRequired::class, $asked );
 
 		$reordered = $consent->gate(
 			$ability,
-			array( 'extra' => array( 'a' => 1, 'b' => 2 ), 'note' => 'x' ),
+			array(
+				'extra' => array(
+					'a' => 1,
+					'b' => 2,
+				),
+				'note'  => 'x',
+			),
 			false,
 			$this->answering( $asked->request_state(), 'accept', true )
 		);
@@ -476,7 +507,7 @@ final class ExecutionConsentTest extends TestCase {
 	 * @return \WP\MCP\Domain\Tools\McpToolCallContext The context.
 	 */
 	private function answering( ?string $state, string $action, $allow ): McpToolCallContext {
-		$answer = new stdClass();
+		$answer         = new stdClass();
 		$answer->action = $action;
 		if ( null !== $allow ) {
 			$answer->content = (object) array( 'allow' => $allow );

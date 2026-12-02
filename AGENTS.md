@@ -46,6 +46,8 @@ npm run wp-env:test -- run cli --env-cwd=wp-content/plugins/abilities-catalog/ \
 If Docker/wp-env is not available locally, run phpcs and phpstan on the host and let
 CI run the integration suite (`.github/workflows/test.yml`).
 
+The plugin supports PHP 7.4, and CI runs PHPUnit on 7.4 and 8.3. Run 7.4 locally with `WP_ENV_PHP_VERSION=7.4 npm run wp-env:test start`. Static checks miss the PHP 7.4 return-type differences: `substr()` returns `false` when the cut is longer than the string, which throws a `TypeError` under `strict_types`. Cast with `(string)` wherever that can happen.
+
 ## How an ability is built
 
 - One PHP class per ability, one file, under `includes/Abilities/<Group>/<Domain>/`.
@@ -162,6 +164,16 @@ activates it, the PHPUnit bootstrap loads it, and phpstan scans it for symbols.
   `abilities_catalog_mcp_knowledge` (carries scanned `KnowledgeBundle` objects),
   `abilities_catalog_mcp_tools`, `abilities_catalog_mcp_tool_permission`.
 
+### OAuth sign-in (`includes/Mcp/OAuth/`)
+
+Runs with the MCP server when the site meets `Module::unmetRequirements()`. Behavior, endpoints and filters are in `docs/mcp-oauth.md`. Read `docs/adr/0001-oauth-connection-store.md` before changing how connections are stored; it records why they are not Application Passwords and how this compares with the upstream mcp-adapter proposal.
+
+- OAuth authenticates only (owner decision). A token acts as the approving user on the site's whole REST API, and WordPress capabilities decide what it can do. The one advertised scope, `general`, is never enforced; permissions stay per user, never per route or per connection.
+- A connection is one user meta row, written with direct `$wpdb` SQL and a compare-and-swap (`Grants::replace()`). The meta API would slash the JSON, and its object cache would defeat the swap. Tokens are HMAC-signed (`Tokens`); only their digests are stored.
+- Public clients only, PKCE S256. Client IDs need no storage: a Client ID Metadata Document URL, or a signed `dcr.` ID from dynamic registration.
+- Return addresses may use an app's own scheme such as `cursor://` (owner decision, against the MCP spec's HTTPS-or-localhost rule, so Cursor can connect). Only schemes the browser handles itself are refused (`Clients::BROWSER_SCHEMES`); keep it a short refuse list, not a list of known apps.
+- `tests/phpunit/Integration/Mcp/OAuth/` drives the flow through its public seams. `tests/e2e/run-oauth-local.sh` runs the full HTTP flow against the started wp-env test site.
+
 ## Architecture
 
 ```
@@ -173,6 +185,7 @@ includes/
   Support/                         # safety pipeline for the dangerous tier
   Mcp/                             # optional, off-by-default MCP server (boots on the MCP Adapter plugin when present)
     Admin/                         # settings page + exposure REST API (always in wp-admin)
+    OAuth/                         # OAuth sign-in for MCP clients (docs/mcp-oauth.md)
 assets/js/                         # no-build React settings app
 tests/phpunit/{Unit,Integration}/  # Unit = no DB; Integration = real WordPress
 docs/                              # user-facing documentation

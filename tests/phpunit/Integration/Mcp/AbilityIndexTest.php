@@ -116,23 +116,6 @@ final class AbilityIndexTest extends TestCase {
 	}
 
 	/**
-	 * categorySlugs() lists the live non-empty category slugs (feeds the search tool enum).
-	 *
-	 * @return void
-	 */
-	public function test_category_slugs_lists_live_categories(): void {
-		$slugs = $this->index()->categorySlugs();
-
-		$this->assertNotEmpty( $slugs );
-		$this->assertContainsOnly( 'string', $slugs );
-		$this->assertContains(
-			'og-core-content',
-			$slugs,
-			'A registered ability\'s category must appear, so an agent can narrow to it without overview.'
-		);
-	}
-
-	/**
 	 * search() ranks the matching ability in, honors the limit, and flags enabled state.
 	 *
 	 * @return void
